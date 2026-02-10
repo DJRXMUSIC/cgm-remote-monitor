@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Insulin Tracker">
+  <meta name="theme-color" content="#1a1a1a">
+  <title>Insulin Tracker</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Header / IOB Display -->
+    <header id="header">
+      <div class="header-content">
+        <div class="iob-display">
+          <span class="iob-label">IOB</span>
+          <span class="iob-value" id="iob-value">0.0</span>
+          <span class="iob-units">units</span>
+        </div>
+        <div class="header-meta">
+          <span id="last-update">--</span>
+          <button class="icon-btn" id="settings-btn" aria-label="Settings">&#9881;</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Graph -->
+    <section id="graph-section">
+      <canvas id="main-chart"></canvas>
+    </section>
+
+    <!-- Action Buttons -->
+    <section id="actions">
+      <button class="btn btn-primary" id="log-insulin-btn">Log Insulin</button>
+      <button class="btn btn-secondary" id="import-data-btn">Import Data</button>
+      <input type="file" id="csv-file-input" accept=".csv" style="display:none">
+    </section>
+
+    <!-- Install Prompt -->
+    <div id="install-prompt" class="install-prompt hidden">
+      <p>Install this app: tap <strong>Share</strong> → <strong>Add to Home Screen</strong></p>
+      <button class="btn-dismiss" id="dismiss-install">✕</button>
+    </div>
+  </div>
+
+  <!-- Log Insulin Modal -->
+  <div id="insulin-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <h2>Log Insulin Dose</h2>
+      <div class="dose-input-group">
+        <button class="dose-btn" id="dose-dec">−</button>
+        <input type="number" id="dose-units" min="0" max="100" step="1" value="" placeholder="0" inputmode="numeric">
+        <button class="dose-btn" id="dose-inc">+</button>
+      </div>
+      <label class="dose-label">units</label>
+      <div class="time-input-group">
+        <label for="dose-time">Time</label>
+        <input type="datetime-local" id="dose-time">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="dose-cancel">Cancel</button>
+        <button class="btn btn-primary" id="dose-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Summary Modal -->
+  <div id="import-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <h2>Import Summary</h2>
+      <p id="import-summary"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="import-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content settings-content">
+      <h2>Settings</h2>
+      <div class="setting-row">
+        <label for="setting-dia">Duration of Insulin Action (hours)</label>
+        <input type="range" id="setting-dia" min="3" max="7" step="0.5" value="5">
+        <span id="setting-dia-val">5</span>h
+      </div>
+      <div class="setting-row">
+        <label for="setting-peak">Insulin Peak Time (minutes)</label>
+        <input type="number" id="setting-peak" min="30" max="120" step="5" value="75">
+      </div>
+      <div class="setting-row">
+        <label for="setting-low">Target Range Low (mg/dL)</label>
+        <input type="number" id="setting-low" min="50" max="120" step="5" value="70">
+      </div>
+      <div class="setting-row">
+        <label for="setting-high">Target Range High (mg/dL)</label>
+        <input type="number" id="setting-high" min="100" max="250" step="5" value="160">
+      </div>
+      <div class="modal-actions settings-actions">
+        <button class="btn btn-danger" id="clear-data-btn">Clear All Data</button>
+        <button class="btn btn-secondary" id="export-data-btn">Export JSON</button>
+        <button class="btn btn-primary" id="settings-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Clear Modal -->
+  <div id="confirm-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <h2>Clear All Data?</h2>
+      <p>This will permanently delete all glucose readings and insulin doses. This cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="confirm-cancel">Cancel</button>
+        <button class="btn btn-danger" id="confirm-clear">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
